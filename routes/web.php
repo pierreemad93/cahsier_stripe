@@ -1,0 +1,28 @@
+<?php
+
+use App\Http\Controllers\CartController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\ProfileController;
+
+Route::controller(CourseController::class)->group(function () {
+    Route::get("/", 'index')->name('course.index');
+    Route::get("/course/{course:slug}", 'show')->name('course.show');
+});
+
+Route::controller(CartController::class)->group(function () {
+    Route::get("/cart", 'index');
+    Route::get("/cart/add-to-cart/{course:slug}", 'addToCart')->name("cart.add-to-cart");
+    Route::get("/cart/remove-from-cart/{course:slug}", 'removeFromCart')->name("cart.remove-from-cart");
+});
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__ . '/auth.php';
